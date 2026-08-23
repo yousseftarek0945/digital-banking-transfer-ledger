@@ -1,0 +1,5 @@
+ALTER TABLE customers
+ADD COLUMN phone_number VARCHAR(11) NOT NULL UNIQUE;
+
+ALTER TABLE customers
+ADD COLUMN password VARCHAR(255) NOT NULL;

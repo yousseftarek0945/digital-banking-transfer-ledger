@@ -1,0 +1,38 @@
+services:
+
+  postgres:
+    image: postgres:16
+    container_name: digital-banking-postgres
+    restart: unless-stopped
+
+    environment:
+      POSTGRES_DB: digital_banking
+      POSTGRES_USER: qnb_user
+      POSTGRES_PASSWORD: qnb_password
+
+    ports:
+      - "5432:5432"
+
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+
+  app:
+    build: .
+    container_name: digital-banking-app
+    restart: unless-stopped
+
+    depends_on:
+      - postgres
+
+    ports:
+      - "8080:8080"
+
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/digital_banking
+      SPRING_DATASOURCE_USERNAME: qnb_user
+      SPRING_DATASOURCE_PASSWORD: qnb_password
+
+
+volumes:
+  postgres_data:
