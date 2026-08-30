@@ -15,7 +15,7 @@ import java.util.UUID;
         uniqueConstraints = {
                 @UniqueConstraint(
                         name = "uk_transfer_reference",
-                        columnNames = "transaction_reference"
+                        columnNames = "reference"
                 )
         }
 )

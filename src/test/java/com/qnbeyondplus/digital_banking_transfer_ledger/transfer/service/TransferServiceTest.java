@@ -97,7 +97,8 @@ class TransferServiceTest {
                 systemUserRepository,
                 transferLimitRepository,
                 idempotencyRecordRepository,
-                auditService
+                auditService,
+                null
         );
 
         customerUser = new SystemUser();

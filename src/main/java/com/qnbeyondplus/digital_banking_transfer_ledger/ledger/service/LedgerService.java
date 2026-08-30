@@ -33,23 +33,25 @@ public class LedgerService {
 
         LedgerEntry debitEntry = new LedgerEntry();
 
-        debitEntry.setTransfer(transfer);
-        debitEntry.setAccount(sourceAccount);
-        debitEntry.setType(LedgerEntryType.DEBIT);
-        debitEntry.setAmount(amount);
-        debitEntry.setCurrency(currency);
+debitEntry.setTransfer(transfer);
+debitEntry.setAccount(sourceAccount);
+debitEntry.setType(LedgerEntryType.DEBIT);
+debitEntry.setAmount(amount);
+debitEntry.setCurrency(currency);
+debitEntry.setReference(transfer.getReference());
 
-        LedgerEntry creditEntry = new LedgerEntry();
+LedgerEntry creditEntry = new LedgerEntry();
 
-        creditEntry.setTransfer(transfer);
-        creditEntry.setAccount(destinationAccount);
-        creditEntry.setType(LedgerEntryType.CREDIT);
-        creditEntry.setAmount(amount);
-        creditEntry.setCurrency(currency);
+creditEntry.setTransfer(transfer);
+creditEntry.setAccount(destinationAccount);
+creditEntry.setType(LedgerEntryType.CREDIT);
+creditEntry.setAmount(amount);
+creditEntry.setCurrency(currency);
+creditEntry.setReference(transfer.getReference());
 
-        ledgerEntryRepository.saveAll(
-                List.of(debitEntry, creditEntry)
-        );
+ledgerEntryRepository.saveAll(
+        List.of(debitEntry, creditEntry)
+);
     }
 
     @Transactional(readOnly = true)
