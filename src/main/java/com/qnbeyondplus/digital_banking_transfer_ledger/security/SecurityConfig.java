@@ -1,8 +1,14 @@
 package com.qnbeyondplus.digital_banking_transfer_ledger.security;
 
+import com.qnbeyondplus.digital_banking_transfer_ledger.systemuser.entity.SystemUser;
+import com.qnbeyondplus.digital_banking_transfer_ledger.systemuser.repository.SystemUserRepository;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.security.core.userdetails.User;
+import org.springframework.security.core.userdetails.UserDetails;
+import org.springframework.security.core.userdetails.UserDetailsService;
+import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
@@ -16,14 +22,41 @@ public class SecurityConfig {
         http
                 .csrf(csrf -> csrf.disable())
                 .authorizeHttpRequests(auth -> auth
-                        .anyRequest().permitAll()
-                );
+                        .requestMatchers(
+                                "/swagger-ui/**",
+                                "/v3/api-docs/**"
+                        ).permitAll()
+                        .anyRequest().authenticated()
+                )
+                .httpBasic(httpBasic -> {});
 
         return http.build();
     }
 
     @Bean
-public PasswordEncoder passwordEncoder() {
-    return new BCryptPasswordEncoder();
-}
+    public UserDetailsService userDetailsService(
+            SystemUserRepository systemUserRepository) {
+
+        return username -> {
+
+            SystemUser systemUser = systemUserRepository
+                    .findByUsername(username)
+                    .orElseThrow(() ->
+                            new UsernameNotFoundException(
+                                    "System user not found: " + username
+                            )
+                    );
+
+            return User
+                    .withUsername(systemUser.getUsername())
+                    .password(systemUser.getPassword())
+                    .roles(systemUser.getRole().name())
+                    .build();
+        };
+    }
+
+    @Bean
+    public PasswordEncoder passwordEncoder() {
+        return new BCryptPasswordEncoder();
+    }
 }

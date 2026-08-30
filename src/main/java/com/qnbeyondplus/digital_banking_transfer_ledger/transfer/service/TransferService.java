@@ -286,14 +286,15 @@ public class TransferService {
 
 
 
-        Transfer transfer =
-                new Transfer();
+        Transfer transfer = new Transfer();
 
+        transfer.setReference("TRF-" + UUID.randomUUID());
 
-        transfer.setSourceAccount(sourceAccount);
-        transfer.setDestinationAccount(destinationAccount);
-        transfer.setBeneficiary(beneficiary);
-        transfer.setInitiatedBy(initiatedBy);
+transfer.setSourceAccount(sourceAccount);
+transfer.setDestinationAccount(destinationAccount);
+transfer.setBeneficiary(beneficiary);
+transfer.setAmount(request.getAmount());
+transfer.setCurrency(sourceAccount.getCurrency());
 
         transfer.setAmount(
                 request.getAmount()
@@ -1294,17 +1295,13 @@ private void saveIdempotencyRecord(
 
 private SystemUser getAuthenticatedUser() {
 
-
     Authentication authentication =
             SecurityContextHolder
                     .getContext()
                     .getAuthentication();
 
-
-
     if(authentication == null ||
             authentication.getName() == null) {
-
 
         throw new BusinessException(
                 "UNAUTHORIZED",
@@ -1312,7 +1309,10 @@ private SystemUser getAuthenticatedUser() {
         );
     }
 
-
+    System.out.println(
+            "AUTHENTICATED USER = "
+                    + authentication.getName()
+    );
 
     return systemUserRepository
             .findByUsername(
