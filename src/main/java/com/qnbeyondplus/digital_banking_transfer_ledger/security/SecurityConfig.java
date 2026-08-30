@@ -1,14 +1,8 @@
 package com.qnbeyondplus.digital_banking_transfer_ledger.security;
 
-import com.qnbeyondplus.digital_banking_transfer_ledger.systemuser.entity.SystemUser;
-import com.qnbeyondplus.digital_banking_transfer_ledger.systemuser.repository.SystemUserRepository;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
-import org.springframework.security.core.userdetails.User;
-import org.springframework.security.core.userdetails.UserDetails;
-import org.springframework.security.core.userdetails.UserDetailsService;
-import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
@@ -17,42 +11,22 @@ import org.springframework.security.web.SecurityFilterChain;
 public class SecurityConfig {
 
     @Bean
-    public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
+    public SecurityFilterChain securityFilterChain(
+            HttpSecurity http
+    ) throws Exception {
 
         http
                 .csrf(csrf -> csrf.disable())
+
+                .formLogin(form -> form.disable())
+
+                .httpBasic(basic -> basic.disable())
+
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers(
-                                "/swagger-ui/**",
-                                "/v3/api-docs/**"
-                        ).permitAll()
-                        .anyRequest().authenticated()
-                )
-                .httpBasic(httpBasic -> {});
+                        .anyRequest().permitAll()
+                );
 
         return http.build();
-    }
-
-    @Bean
-    public UserDetailsService userDetailsService(
-            SystemUserRepository systemUserRepository) {
-
-        return username -> {
-
-            SystemUser systemUser = systemUserRepository
-                    .findByUsername(username)
-                    .orElseThrow(() ->
-                            new UsernameNotFoundException(
-                                    "System user not found: " + username
-                            )
-                    );
-
-            return User
-                    .withUsername(systemUser.getUsername())
-                    .password(systemUser.getPassword())
-                    .roles(systemUser.getRole().name())
-                    .build();
-        };
     }
 
     @Bean
